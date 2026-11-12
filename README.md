@@ -10,9 +10,6 @@ The configuration is split into distinct logical boundaries to keep things modul
 
 ```
 nixos-dotfiles/
-├── .github/workflows/            # CI/CD: Automated builds & weekly scheduled updates
-│   └── auto-update.yml           # Scheduled weekly updater pushing to dev branch & Cachix
-│
 ├── host/                         # Minimal entrypoints
 │   ├── configuration.nix         # Minimal NixOS system profile entrypoint
 │   ├── hardware-configuration.nix # Auto-generated hardware scan results
@@ -45,36 +42,27 @@ Convenient shell aliases are configured in `homeManagerModules/cli/shell.nix`:
 | Command | Action |
 | :--- | :--- |
 | **`up`** | Pull current branch updates and apply switch instantly via Cachix (`nh os switch`) |
-| **`up-dev`** | Switch to the automated `dev` branch, pull weekly pre-built updates, and switch |
 | **`up-main`** | Switch back to the stable `main` branch and apply |
 
 ---
 
-## Dual-Branch GitOps Architecture
+## Updating
 
-To ensure your desktop remains 100% stable while staying up-to-date with cutting-edge rolling packages:
+`main` is the only tracked configuration branch and is updated manually:
 
-* **`main` Branch (Stable Base)**:
-  * Manually curated and protected from direct automated changes.
-  * Always known-good and rock-solid.
-* **`dev` Branch (Automated Rolling Updates)**:
-  * Every Sunday at 04:00 UTC (Midnight EDT), GitHub Actions runs `nix flake update`, verifies the build, pushes pre-compiled packages to `aleks-nixos-cache.cachix.org`, and pushes the verified `flake.lock` to `dev`.
-  * If upstream packages fail to build, CI aborts and leaves both branches untouched.
-
-### Promoting Dev to Main
-Once you have tested `dev` and confirmed everything works smoothly:
 ```bash
-git checkout main
-git merge dev
-git push
+nix flake update
+nh os switch
 ```
+
+Build locally and only switch after a successful build.
 
 ---
 
 ## Binary Caching & Security
 
 * **Zero 3rd-Party Substituters**: To prevent binary cache poisoning / supply-chain vulnerabilities, the system trusts only official `cache.nixos.org` and your personal `aleks-nixos-cache.cachix.org`.
-* **CI Cloud Builder**: Heavy compilation (e.g. Zen Browser, Walker, Electron apps, Tree-sitter parsers) is offloaded to GitHub Actions CI and signed with your personal token. Local machine rebuilds download binary artifacts in seconds.
+* **Personal Cache**: `aleks-nixos-cache.cachix.org` remains configured as a trusted substituter, so previously pushed artifacts can still be reused.
 
 ---
 

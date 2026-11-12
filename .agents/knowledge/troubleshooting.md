@@ -26,8 +26,8 @@ When external flake inputs (`zen-browser`, `walker`, `elephant`, `noctalia`, `nv
 
 ### Fix & Standard
 * Do **not** blindly add untrusted 3rd-party Cachix caches (risk of binary cache poisoning).
-* Use GitHub Actions CI (`.github/workflows/auto-update.yml` and `build-and-cache.yml`) to compile derivations in the cloud and push signed binaries to `aleks-nixos-cache.cachix.org`.
-* On your local machine, use `up` or `up-dev` to pull pre-built binaries from `aleks-nixos-cache.cachix.org`.
+* Update inputs locally with `nix flake update`, then rebuild and switch after verifying the build.
+* Use `up` to pull the current branch and switch; existing artifacts may still be available from `aleks-nixos-cache.cachix.org`.
 
 ---
 

@@ -1,6 +1,6 @@
 # NixOS & Home Manager Architecture Guide
 
-This document serves as institutional memory for the system layout, module hierarchy, CI/CD pipeline, and design philosophy of `nixos-dotfiles`.
+This document serves as institutional memory for the system layout, module hierarchy, update workflow, and design philosophy of `nixos-dotfiles`.
 
 ---
 
@@ -48,18 +48,15 @@ Loaded automatically via `(inputs.import-tree ../../homeManagerModules)` inside 
 
 ---
 
-## 4. CI/CD & Personal Binary Caching Architecture
+## 4. Personal Binary Caching Architecture
 
-To prevent supply-chain vulnerabilities from 3rd-party binary caches while avoiding long local compilations:
+To prevent supply-chain vulnerabilities from 3rd-party binary caches while keeping local builds fast:
 
 1. **Personal Cache (`aleks-nixos-cache.cachix.org`)**:
    - Only `cache.nixos.org` and `aleks-nixos-cache.cachix.org` are trusted in `nixosModules/services/cachix/aleks-nixos-cache.nix`.
-2. **GitHub Actions Workflow**:
-   - `.github/workflows/auto-update.yml`: Runs exclusively on a weekly schedule (Sunday 04:00 UTC) or manual dispatch. It updates `flake.lock`, builds toplevel, pushes binaries to `aleks-nixos-cache`, and commits verified lockfiles to the `dev` branch. Does NOT trigger on regular local git pushes.
-3. **Branching Model**:
-   - `main`: Stable, curated base.
-   - `dev`: Weekly rolling updates.
-4. **Shell Aliases (`homeManagerModules/cli/shell.nix`)**:
+   - The cache is no longer populated automatically; previously pushed artifacts remain usable.
+2. **Update Workflow**:
+   - Updates are done locally on `main` with `nix flake update` followed by `nh os switch` (or the `up` alias).
+3. **Shell Aliases (`homeManagerModules/cli/shell.nix`)**:
    - `up`: `git -C ~/nixos-dotfiles pull && nh os switch`
-   - `up-dev`: `git -C ~/nixos-dotfiles checkout dev && git -C ~/nixos-dotfiles pull && nh os switch`
    - `up-main`: `git -C ~/nixos-dotfiles checkout main && git -C ~/nixos-dotfiles pull && nh os switch`
