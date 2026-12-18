@@ -14,7 +14,6 @@ in
     # curd dependencies
     #pkgs.rofi
     #pkgs.ueberzug
-    sidra.packages.${system}.default
   ];
 
 }
